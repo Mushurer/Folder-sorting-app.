@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Loan Amortization Calculator</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --surface: #ffffff;
+            --background: #f8fafc;
+        }
+
+        body {
+            background: var(--background);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .amortization-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .amortization-table th,
+        .amortization-table td {
+            padding: 12px;
+            text-align: right;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .amortization-table th {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .amortization-table tbody tr:hover {
+            background: #f3f4f6;
+        }
+
+        .fee-section {
+            background: #f8fafc;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .fee-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .fee-item:last-child {
+            border-bottom: none;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .table-container {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen p-4">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">
+                <i class="fas fa-calculator"></i> Advanced Loan Amortization Calculator
+            </h1>
+            <p class="text-lg text-gray-600">Professional loan calculation with comprehensive fee management</p>
+            <div class="mt-4">
+                <a href="{{ url_for('index') }}" class="btn btn-primary no-print">
+                    <i class="fas fa-home"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto">
+            <!-- Main Input Form -->
+            <div class="card p-6 mb-8">
+                <h2 class="text-2xl font-semibold mb-6 text-gray-800">
+                    <i class="fas fa-cog"></i> Loan Parameters
+                </h2>
+                
+                <div class="grid md:grid-cols-3 gap-6">
+                    <!-- Basic Loan Information -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4 text-gray-700">Basic Information</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Client Name</label>
+                                <input type="text" id="clientName" class="form-control" placeholder="Enter client name">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Loan Amount</label>
+                                <input type="number" id="loanAmount" class="form-control" placeholder="Enter loan amount" step="0.01" onchange="calculateAutomaticFees()">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Annual Interest Rate (%)</label>
+                                <input type="number" id="interestRate" class="form-control" placeholder="Enter interest rate" step="0.01">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Loan Term (Months)</label>
+                                <input type="number" id="loanTerm" class="form-control" placeholder="Enter loan term" min="1">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Start Date</label>
+                                <input type="date" id="startDate" class="form-control">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Payment Frequency</label>
+                                <select id="paymentFrequency" class="form-control">
+                                    <option value="monthly">Monthly</option>
+                                    <option value="weekly">Weekly</option>
+                                    <option value="biweekly">Bi-weekly</option>
+                                    <option value="quarterly">Quarterly</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Capitalized Fees (One-time) -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4 text-gray-700">Capitalized Fees (One-time)</h3>
+                        <div class="fee-section">
+                            <div class="fee-item">
+                                <div class="checkbox-container">
+                                    <input type="checkbox" id="inceptionFee" checked>
+                                    <label for="inceptionFee">Inception Fee</label>
+                                </div>
+                                <input type="number" id="inceptionFeeAmount" class="form-control w-24" placeholder="0.00" step="0.01">
+                            </div>
+                            <div class="fee-item">
+                                <div class="checkbox-container">
+                                    <input type="checkbox" id="flaggingFee" checked>
+                                    <label for="flaggingFee">Flagging Fee</label>
+                                </div>
+                                <input type="number" id="flaggingFeeAmount" class="form-control w-24" placeholder="0.00" step="0.01">
+                            </div>
+                            <div class="fee-item">
+                                <div class="checkbox-container">
+                                    <input type="checkbox" id="initiationFee" checked>
+                                    <label for="initiationFee">Initiation Fee</label>
+                                </div>
+                                <input type="number" id="initiationFeeAmount" class="form-control w-24" placeholder="0.00" step="0.01">
+                            </div>
+                            <div class="fee-item">
+                                <div class="checkbox-container">
+                                    <input type="checkbox" id="transferFee" checked>
+                                    <label for="transferFee">Transfer Fee</label>
+                                </div>
+                                <input type="number" id="transferFeeAmount" class="form-control w-24" placeholder="0.00" step="0.01">
+                            </div>
+                            <div class="fee-item">
+                                <div class="checkbox-container">
+                                    <input type="checkbox" id="insuranceFee" checked>
+                                    <label for="insuranceFee">Insurance</label>
+                                </div>
+                                <input type="number" id="insuranceFeeAmount" class="form-control w-24" placeholder="0.00" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cyclic Fees (Recurring) -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4 text-gray-700">Cyclic Fees (Recurring)</h3>
+                        <div class="fee-section">
+                            <div class="fee-item">
+                                <div class="checkbox-container">
+                                    <input type="checkbox" id="serviceFee" checked>
+                                    <label for="serviceFee">Service Fee</label>
+                                </div>
+                                <input type="number" id="serviceFeeAmount" class="form-control w-24" placeholder="0.00" step="0.01">
+                            </div>
+                            <div class="fee-item">
+                                <div class="checkbox-container">
+                                    <input type="checkbox" id="creditLife" checked>
+                                    <label for="creditLife">Credit Life</label>
+                                </div>
+                                <input type="number" id="creditLifeAmount" class="form-control w-24" placeholder="0.00" step="0.01">
+                            </div>
+                        </div>
+
+                        <!-- Advanced Settings -->
+                        <div class="mt-6">
+                            <h4 class="text-md font-semibold mb-3 text-gray-700">Advanced Settings</h4>
+                            <div class="space-y-3">
+                                <div class="checkbox-container">
+                                    <input type="checkbox" id="affectCurrentMonth">
+                                    <label for="affectCurrentMonth">Affect Current Month Payments on Rate Change</label>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Calculation Method</label>
+                                    <select id="calculationMethod" class="form-control">
+                                        <option value="standard">Standard Amortization Formula</option>
+                                        <option value="simple">Simple Interest Method</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="mt-8 flex flex-wrap gap-4 justify-center">
+                    <button onclick="calculateAmortization()" class="btn btn-primary">
+                        <i class="fas fa-calculator"></i>
+                        Calculate Amortization
+                    </button>
+                    <button onclick="clearForm()" class="btn btn-warning">
+                        <i class="fas fa-eraser"></i>
+                        Clear Form
+                    </button>
+                    <button onclick="exportToPDF()" class="btn btn-danger no-print" style="display: none;" id="exportPDFBtn">
+                        <i class="fas fa-file-pdf"></i>
+                        Export to PDF
+                    </button>
+                    <button onclick="exportToCSV()" class="btn btn-success no-print" style="display: none;" id="exportCSVBtn">
+                        <i class="fas fa-file-csv"></i>
+                        Export to CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="resultsSection" class="hidden">
+                <!-- Summary Cards -->
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <div class="summary-card">
+                        <div class="summary-item">
+                            <span class="font-medium">Total Loan Amount:</span>
+                            <span class="text-xl font-bold" id="totalLoanAmount">R 0.00</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="font-medium">Monthly Payment:</span>
+                            <span class="text-xl font-bold" id="monthlyPayment">R 0.00</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="font-medium">Total Interest:</span>
+                            <span class="text-xl font-bold" id="totalInterest">R 0.00</span>
+                        </div>
+                    </div>
+                    
+                    <div class="summary-card">
+                        <div class="summary-item">
+                            <span class="font-medium">Total Fees:</span>
+                            <span class="text-xl font-bold" id="totalFees">R 0.00</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="font-medium">Total Cost:</span>
+                            <span class="text-xl font-bold" id="totalCost">R 0.00</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="font-medium">Loan Term:</span>
+                            <span class="text-xl font-bold" id="termDisplay">0 months</span>
+                        </div>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="summary-item">
+                            <span class="font-medium">Interest Rate:</span>
+                            <span class="text-xl font-bold" id="rateDisplay">0.00%</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="font-medium">Effective Rate:</span>
+                            <span class="text-xl font-bold" id="effectiveRate">0.00%</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="font-medium">Payment Frequency:</span>
+                            <span class="text-xl font-bold" id="frequencyDisplay">Monthly</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Amortization Table -->
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-4 text-gray-800">
+                        <i class="fas fa-table"></i>
+                        Amortization Schedule
+                    </h3>
+                    
+                    <div class="table-container">
+                        <table class="amortization-table" id="amortizationTable">
+                            <thead>
+                                <tr>
+                                    <th>Payment #</th>
+                                    <th>Date</th>
+                                    <th>Payment Amount</th>
+                                    <th>Principal</th>
+                                    <th>Interest</th>
+                                    <th>Fees</th>
+                                    <th>Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody id="amortizationTableBody">
+                                <!-- Table content will be generated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Amortization Calculator JavaScript
+        let amortizationData = [];
+
+        function calculateAutomaticFees() {
+            const loanAmount = parseFloat(document.getElementById('loanAmount').value) || 0;
+            
+            if (loanAmount > 0) {
+                // Auto-calculate some fees based on loan amount (example percentages)
+                document.getElementById('inceptionFeeAmount').value = (loanAmount * 0.01).toFixed(2); // 1%
+                document.getElementById('initiationFeeAmount').value = (loanAmount * 0.005).toFixed(2); // 0.5%
+                document.getElementById('serviceFeeAmount').value = Math.max(50, loanAmount * 0.001).toFixed(2); // Min R50 or 0.1%
+            }
+        }
+
+        function calculateAmortization() {
+            // Get form values
+            const clientName = document.getElementById('clientName').value;
+            const loanAmount = parseFloat(document.getElementById('loanAmount').value) || 0;
+            const interestRate = parseFloat(document.getElementById('interestRate').value) || 0;
+            const loanTerm = parseInt(document.getElementById('loanTerm').value) || 0;
+            const startDate = new Date(document.getElementById('startDate').value);
+            const paymentFrequency = document.getElementById('paymentFrequency').value;
+
+            if (!clientName || loanAmount <= 0 || interestRate < 0 || loanTerm <= 0) {
+                alert('Please fill in all required fields with valid values.');
+                return;
+            }
+
+            // Calculate fees
+            let totalCapitalizedFees = 0;
+            let totalCyclicFees = 0;
+
+            // Capitalized fees (one-time)
+            if (document.getElementById('inceptionFee').checked) {
+                totalCapitalizedFees += parseFloat(document.getElementById('inceptionFeeAmount').value) || 0;
+            }
+            if (document.getElementById('flaggingFee').checked) {
+                totalCapitalizedFees += parseFloat(document.getElementById('flaggingFeeAmount').value) || 0;
+            }
+            if (document.getElementById('initiationFee').checked) {
+                totalCapitalizedFees += parseFloat(document.getElementById('initiationFeeAmount').value) || 0;
+            }
+            if (document.getElementById('transferFee').checked) {
+                totalCapitalizedFees += parseFloat(document.getElementById('transferFeeAmount').value) || 0;
+            }
+            if (document.getElementById('insuranceFee').checked) {
+                totalCapitalizedFees += parseFloat(document.getElementById('insuranceFeeAmount').value) || 0;
+            }
+
+            // Cyclic fees (recurring)
+            if (document.getElementById('serviceFee').checked) {
+                totalCyclicFees += parseFloat(document.getElementById('serviceFeeAmount').value) || 0;
+            }
+            if (document.getElementById('creditLife').checked) {
+                totalCyclicFees += parseFloat(document.getElementById('creditLifeAmount').value) || 0;
+            }
+
+            // Adjust loan amount with capitalized fees
+            const adjustedLoanAmount = loanAmount + totalCapitalizedFees;
+
+            // Calculate payment frequency multiplier
+            let paymentsPerYear, periodRate;
+            switch (paymentFrequency) {
+                case 'weekly':
+                    paymentsPerYear = 52;
+                    break;
+                case 'biweekly':
+                    paymentsPerYear = 26;
+                    break;
+                case 'quarterly':
+                    paymentsPerYear = 4;
+                    break;
+                default: // monthly
+                    paymentsPerYear = 12;
+            }
+
+            periodRate = (interestRate / 100) / paymentsPerYear;
+            const totalPayments = loanTerm * (paymentsPerYear / 12);
+
+            // Calculate payment using standard amortization formula
+            let monthlyPayment;
+            if (periodRate === 0) {
+                monthlyPayment = adjustedLoanAmount / totalPayments;
+            } else {
+                monthlyPayment = adjustedLoanAmount * (periodRate * Math.pow(1 + periodRate, totalPayments)) / (Math.pow(1 + periodRate, totalPayments) - 1);
+            }
+
+            // Add cyclic fees to payment
+            monthlyPayment += totalCyclicFees;
+
+            // Generate amortization schedule
+            amortizationData = [];
+            let balance = adjustedLoanAmount;
+            let totalInterestPaid = 0;
+            let currentDate = new Date(startDate);
+
+            for (let i = 1; i <= totalPayments; i++) {
+                const interestPayment = balance * periodRate;
+                const principalPayment = monthlyPayment - interestPayment - totalCyclicFees;
+                balance -= principalPayment;
+                totalInterestPaid += interestPayment;
+
+                // Ensure balance doesn't go negative
+                if (balance < 0) {
+                    balance = 0;
+                }
+
+                amortizationData.push({
+                    paymentNumber: i,
+                    date: new Date(currentDate),
+                    paymentAmount: monthlyPayment,
+                    principal: principalPayment,
+                    interest: interestPayment,
+                    fees: totalCyclicFees,
+                    balance: balance
+                });
+
+                // Increment date based on frequency
+                switch (paymentFrequency) {
+                    case 'weekly':
+                        currentDate.setDate(currentDate.getDate() + 7);
+                        break;
+                    case 'biweekly':
+                        currentDate.setDate(currentDate.getDate() + 14);
+                        break;
+                    case 'quarterly':
+                        currentDate.setMonth(currentDate.getMonth() + 3);
+                        break;
+                    default: // monthly
+                        currentDate.setMonth(currentDate.getMonth() + 1);
+                }
+            }
+
+            // Update summary
+            const totalCost = (monthlyPayment * totalPayments);
+            const effectiveRate = ((totalCost / loanAmount - 1) / (loanTerm / 12)) * 100;
+
+            document.getElementById('totalLoanAmount').textContent = formatCurrency(adjustedLoanAmount);
+            document.getElementById('monthlyPayment').textContent = formatCurrency(monthlyPayment);
+            document.getElementById('totalInterest').textContent = formatCurrency(totalInterestPaid);
+            document.getElementById('totalFees').textContent = formatCurrency(totalCapitalizedFees + (totalCyclicFees * totalPayments));
+            document.getElementById('totalCost').textContent = formatCurrency(totalCost);
+            document.getElementById('termDisplay').textContent = `${loanTerm} months`;
+            document.getElementById('rateDisplay').textContent = `${interestRate.toFixed(2)}%`;
+            document.getElementById('effectiveRate').textContent = `${effectiveRate.toFixed(2)}%`;
+            document.getElementById('frequencyDisplay').textContent = paymentFrequency.charAt(0).toUpperCase() + paymentFrequency.slice(1);
+
+            // Populate table
+            populateAmortizationTable();
+
+            // Show results
+            document.getElementById('resultsSection').classList.remove('hidden');
+            document.getElementById('exportPDFBtn').style.display = 'inline-flex';
+            document.getElementById('exportCSVBtn').style.display = 'inline-flex';
+
+            // Scroll to results
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function populateAmortizationTable() {
+            const tbody = document.getElementById('amortizationTableBody');
+            tbody.innerHTML = '';
+
+            amortizationData.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${row.paymentNumber}</td>
+                    <td>${row.date.toLocaleDateString()}</td>
+                    <td>${formatCurrency(row.paymentAmount)}</td>
+                    <td>${formatCurrency(row.principal)}</td>
+                    <td>${formatCurrency(row.interest)}</td>
+                    <td>${formatCurrency(row.fees)}</td>
+                    <td>${formatCurrency(row.balance)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-ZA', {
+                style: 'currency',
+                currency: 'ZAR',
+                minimumFractionDigits: 2
+            }).format(amount);
+        }
+
+        function clearForm() {
+            document.querySelectorAll('input, select').forEach(input => {
+                if (input.type === 'checkbox') {
+                    input.checked = input.id.includes('Fee') || input.id.includes('serviceFee') || input.id.includes('creditLife');
+                } else {
+                    input.value = '';
+                }
+            });
+            document.getElementById('resultsSection').classList.add('hidden');
+            document.getElementById('exportPDFBtn').style.display = 'none';
+            document.getElementById('exportCSVBtn').style.display = 'none';
+        }
+
+        function exportToCSV() {
+            if (amortizationData.length === 0) {
+                alert('Please calculate the amortization schedule first.');
+                return;
+            }
+
+            const clientName = document.getElementById('clientName').value || 'Client';
+            const csvContent = [
+                ['Payment #', 'Date', 'Payment Amount', 'Principal', 'Interest', 'Fees', 'Balance'],
+                ...amortizationData.map(row => [
+                    row.paymentNumber,
+                    row.date.toLocaleDateString(),
+                    row.paymentAmount.toFixed(2),
+                    row.principal.toFixed(2),
+                    row.interest.toFixed(2),
+                    row.fees.toFixed(2),
+                    row.balance.toFixed(2)
+                ])
+            ].map(row => row.join(',')).join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${clientName.replace(/\s+/g, '_')}_amortization_schedule.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        function exportToPDF() {
+            window.print();
+        }
+
+        // Set today's date as default
+        document.getElementById('startDate').valueAsDate = new Date();
+    </script>
+</body>
+</html>

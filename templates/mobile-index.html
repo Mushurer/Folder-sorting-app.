@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>KYC Manager Mobile</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 100%;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .btn {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: inherit;
+        }
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background: #10b981;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+        .btn-tertiary {
+            background: #8b5cf6;
+            color: white;
+        }
+        .btn-tertiary:hover {
+            background: #7c3aed;
+            transform: translateY(-2px);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .icon {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-mobile-alt"></i> KYC Manager Mobile</h1>
+        
+        <a href="{{ url_for('documents') }}" class="btn btn-primary">
+            <i class="fas fa-folder-open icon"></i>
+            Document Manager
+        </a>
+        
+        <a href="{{ url_for('loan_calculator') }}" class="btn btn-secondary">
+            <i class="fas fa-calculator icon"></i>
+            Loan Calculator
+        </a>
+        
+        <a href="{{ url_for('amortization') }}" class="btn btn-tertiary">
+            <i class="fas fa-chart-pie icon"></i>
+            Amortization Calculator
+        </a>
+        
+        <a href="{{ url_for('index') }}" class="btn btn-primary" style="background: #64748b;">
+            <i class="fas fa-desktop icon"></i>
+            Desktop Version
+        </a>
+    </div>
+</body>
+</html>

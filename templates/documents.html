@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KYC Document Organizer</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+  <div class="dark-mode-toggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
+    <i class="fas fa-moon"></i>
+  </div>
+
+  <div class="container">
+    <header class="mb-8 text-center">
+      <h1 class="text-4xl font-bold text-gray-800 mb-2">
+        <i class="fas fa-folder-open mr-3"></i>
+        KYC Document Organizer
+      </h1>
+      <p class="text-lg text-gray-600">Streamline your document management process with advanced automation</p>
+      <div class="mt-4">
+        <a href="{{ url_for('index') }}" class="btn-secondary">
+          <i class="fas fa-home mr-2"></i>
+          Back to Dashboard
+        </a>
+      </div>
+    </header>
+
+    <div class="mb-6 text-center">
+      <button id="instructions-button" class="btn-secondary">
+        <i class="fas fa-info-circle mr-2"></i>
+        View Instructions
+      </button>
+    </div>
+
+    <div id="streamlined-section" class="form-group">
+      <h2 class="text-2xl font-semibold mb-4 text-gray-700">
+        <i class="fas fa-rocket mr-2"></i>
+        One-Click Client Processing
+      </h2>
+      <div class="card">
+        <form id="process-all-form" enctype="multipart/form-data">
+          <div class="grid md:grid-cols-2 gap-4 mb-4">
+            <div>
+              <label for="excel-file-all">Choose Excel File with Client Data:</label>
+              <input type="file" id="excel-file-all" name="file" accept=".xlsx, .xls" required>
+            </div>
+            <div>
+              <label for="directory-all">Directory to Search for Documents:</label>
+              <input type="text" id="directory-all" name="directory" placeholder="e.g., C:\Documents\KYC_Files" required>
+            </div>
+          </div>
+          <div class="flex items-center mb-4">
+            <input type="checkbox" id="disable-exclusions-all" name="disable_exclusions" class="mr-3 w-4 h-4">
+            <label for="disable-exclusions-all" class="text-sm">Include all files (disable document name exclusions)</label>
+          </div>
+          <button type="submit" class="btn-primary w-full text-lg py-3">
+            <i class="fas fa-magic mr-2"></i>
+            Process All Clients & Generate Reports
+          </button>
+        </form>
+        <div id="process-all-loading" style="display: none;" class="mt-4 text-center">
+          <div class="loading-spinner"></div>
+          <span class="ml-2">Processing clients and organizing documents...</span>
+        </div>
+        <div id="process-all-message" style="display: none;" class="mt-4"></div>
+      </div>
+    </div>
+
+    <div class="text-center mb-6">
+      <button id="show-manual-steps" class="btn-secondary">
+        <i class="fas fa-cog mr-2"></i>
+        Show Manual Step-by-Step Process
+      </button>
+    </div>
+
+    <div id="manual-steps" style="display: none;">
+      <div id="upload-section" class="form-group">
+        <h2 class="text-2xl font-semibold mb-4 text-gray-700">
+          <i class="fas fa-upload mr-2"></i>
+          Step 1: Upload Excel File
+        </h2>
+        <div class="card">
+          <form id="upload-form" action="{{ url_for('upload_file') }}" method="POST" enctype="multipart/form-data">
+            <label for="excel-file">Choose Excel File with Client Data:</label>
+            <input type="file" id="excel-file" name="file" accept=".xlsx, .xls" required>
+            <button type="submit" class="btn-primary">
+              <i class="fas fa-cloud-upload-alt mr-2"></i>
+              Upload Excel File
+            </button>
+          </form>
+          <div id="upload-loading" style="display: none;" class="mt-4 text-center">
+            <div class="loading-spinner"></div>
+            <span class="ml-2">Uploading and creating folders...</span>
+          </div>
+          <div id="upload-message" style="display: none;" class="mt-4"></div>
+        </div>
+      </div>
+
+      <div id="search-section" class="form-group">
+        <h2 class="text-2xl font-semibold mb-4 text-gray-700">
+          <i class="fas fa-search mr-2"></i>
+          Step 2: Search & Organize Documents
+        </h2>
+        <div class="card">
+          <form id="document-search-form" method="POST" action="{{ url_for('search_documents') }}">
+            <label for="directory">Directory to Search for Documents:</label>
+            <input type="text" id="directory" name="directory" placeholder="e.g., C:\Documents\KYC_Files or /home/user/documents" required>
+            <div class="flex items-center mb-4">
+              <input type="checkbox" id="disable-exclusions" name="disable_exclusions" class="mr-3 w-4 h-4">
+              <label for="disable-exclusions" class="text-sm">Disable document name exclusions (include all files)</label>
+            </div>
+            <button type="submit" class="btn-success">
+              <i class="fas fa-cogs mr-2"></i>
+              Start Document Organization
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div id="progress-section" class="form-group" style="display: none;">
+      <h2 class="text-xl font-semibold mb-3 text-gray-700">
+        <i class="fas fa-spinner fa-spin mr-2"></i>
+        Processing Documents
+      </h2>
+      <div class="card">
+        <div id="progress-bar-container" class="mb-4">
+          <div id="progress-bar" style="width: 0%">0%</div>
+        </div>
+        <div id="progress-text" class="text-center text-gray-600">Preparing document search...</div>
+      </div>
+    </div>
+
+    <div id="results-section" class="form-group" style="display: none;">
+      <h2 class="text-xl font-semibold mb-3 text-gray-700">
+        <i class="fas fa-chart-bar mr-2"></i>
+        Search Results
+      </h2>
+      <div id="results" class="card mb-4"></div>
+
+      <div id="summary-section" style="display: none;">
+        <h3 class="text-lg font-semibold mb-3 text-gray-700">Client Processing Summary</h3>
+        <div id="client-summary" class="space-y-3"></div>
+        
+        <div class="mt-6 text-center">
+          <button id="export-zip" class="btn-warning mr-3">
+            <i class="fas fa-file-archive mr-2"></i>
+            Export ZIP Archive
+          </button>
+          <button id="export-excel" class="btn-info">
+            <i class="fas fa-file-excel mr-2"></i>
+            Export Excel Summary
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Instructions Modal -->
+  <div id="instructions-modal" class="modal">
+    <div class="modal-content">
+      <button class="close-button" onclick="closeModal('instructions-modal')">&times;</button>
+      <h2 class="text-2xl font-bold mb-4 text-gray-800">
+        <i class="fas fa-book mr-2"></i>
+        How to Use KYC Document Organizer
+      </h2>
+      <div class="space-y-4 text-gray-700">
+        <div>
+          <h3 class="font-semibold text-lg mb-2">
+            <i class="fas fa-step-forward mr-2 text-blue-600"></i>
+            Step 1: Prepare Your Excel File
+          </h3>
+          <p>Create an Excel file with two columns: <strong>EC Number</strong> (Column A) and <strong>Client Name</strong> (Column B). Each row should represent one client.</p>
+        </div>
+        <div>
+          <h3 class="font-semibold text-lg mb-2">
+            <i class="fas fa-step-forward mr-2 text-blue-600"></i>
+            Step 2: Upload Excel File
+          </h3>
+          <p>Click "Choose Excel File" and select your prepared file. The system will create folders on your Desktop named "KYC docs [today's date]" with individual client folders.</p>
+        </div>
+        <div>
+          <h3 class="font-semibold text-lg mb-2">
+            <i class="fas fa-step-forward mr-2 text-blue-600"></i>
+            Step 3: Specify Search Directory
+          </h3>
+          <p>Enter the full path to the directory containing your KYC documents. The system will search this directory and all subdirectories.</p>
+        </div>
+        <div>
+          <h3 class="font-semibold text-lg mb-2">
+            <i class="fas fa-step-forward mr-2 text-blue-600"></i>
+            Step 4: Organize Documents
+          </h3>
+          <p>Click "Start Document Organization" to automatically match and copy documents to the appropriate client folders based on names and EC numbers.</p>
+        </div>
+        <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-400">
+          <h4 class="font-semibold text-blue-800 mb-2">
+            <i class="fas fa-lightbulb mr-2"></i>
+            Pro Tips:
+          </h4>
+          <ul class="text-blue-700 space-y-1">
+            <li>• Documents are matched by client name or EC number in filename or folder name</li>
+            <li>• Files with words like "aod", "ack", "doc", "pensions", "debt", "external" are excluded by default</li>
+            <li>• Use "Disable exclusions" checkbox to include all files</li>
+            <li>• Duplicate files (same size) are automatically skipped</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="developer-credit">
+    Developed with ❤️ for efficient KYC management
+  </div>
+
+  <script src="{{ url_for('static', filename='js/documents.js') }}"></script>
+</body>
+</html>

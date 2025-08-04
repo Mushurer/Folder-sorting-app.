@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Document Management System</title>
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <meta name="theme-color" content="#3b82f6">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-192.png') }}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .card {
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen p-8">
+        <header class="text-center mb-12">
+            <h1 class="text-5xl font-bold text-white mb-4">
+                <i class="fas fa-chart-line mr-4"></i>
+                Financial Document Management System
+            </h1>
+            <p class="text-xl text-white opacity-90">Professional KYC document management and loan calculation tools</p>
+        </header>
+
+        <div class="max-w-6xl mx-auto grid md:grid-cols-3 gap-8">
+            <a href="{{ url_for('documents') }}" class="card bg-white bg-opacity-95 rounded-2xl shadow-2xl p-8 hover:shadow-3xl">
+                <div class="text-center">
+                    <div class="w-20 h-20 mx-auto mb-6 bg-blue-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-folder-open text-3xl text-blue-600"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-4 gradient-text">KYC Document Manager</h2>
+                    <p class="text-gray-600 leading-relaxed">Organize and manage client KYC documents efficiently with automated folder creation and smart document matching</p>
+                    <div class="mt-6 flex justify-center">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+                            Document Organization
+                        </span>
+                    </div>
+                </div>
+            </a>
+
+            <a href="{{ url_for('loan_calculator') }}" class="card bg-white bg-opacity-95 rounded-2xl shadow-2xl p-8 hover:shadow-3xl">
+                <div class="text-center">
+                    <div class="w-20 h-20 mx-auto mb-6 bg-green-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-calculator text-3xl text-green-600"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-4 gradient-text">Loan Calculator</h2>
+                    <p class="text-gray-600 leading-relaxed">Calculate and manage loan balances with compound interest, service fees, and flexible repayment schedules</p>
+                    <div class="mt-6 flex justify-center">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                            Balance Calculations
+                        </span>
+                    </div>
+                </div>
+            </a>
+
+            <a href="{{ url_for('amortization') }}" class="card bg-white bg-opacity-95 rounded-2xl shadow-2xl p-8 hover:shadow-3xl">
+                <div class="text-center">
+                    <div class="w-20 h-20 mx-auto mb-6 bg-purple-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-chart-pie text-3xl text-purple-600"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-4 gradient-text">Advanced Amortization</h2>
+                    <p class="text-gray-600 leading-relaxed">Professional loan amortization calculator with comprehensive fee management and payment schedules</p>
+                    <div class="mt-6 flex justify-center">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800">
+                            Amortization Tables
+                        </span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="text-center mt-12">
+            <div class="inline-flex items-center space-x-6 bg-white bg-opacity-20 backdrop-filter backdrop-blur-lg rounded-2xl px-8 py-4">
+                <div class="flex items-center text-white">
+                    <i class="fas fa-shield-alt mr-2"></i>
+                    <span class="font-medium">100% Secure & Private</span>
+                </div>
+                <div class="w-px h-6 bg-white opacity-30"></div>
+                <div class="flex items-center text-white">
+                    <i class="fas fa-desktop mr-2"></i>
+                    <span class="font-medium">Cross-Platform Desktop</span>
+                </div>
+                <div class="w-px h-6 bg-white opacity-30"></div>
+                <div class="flex items-center text-white">
+                    <i class="fas fa-bolt mr-2"></i>
+                    <span class="font-medium">Lightning Fast</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
